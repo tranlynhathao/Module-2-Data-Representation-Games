@@ -1,0 +1,2055 @@
+/* game.css
+ * Datafall — bright fullscreen "game cockpit".
+ *
+ * The app shell owns the viewport (100dvh, no scroll), split into three
+ * rows: top bar / game stage / command dock. The stage centers a large
+ * `.game-cockpit` (left panel · HERO playfield · right panel). The theme is
+ * light — a soft slate backdrop with white panels — and the dark, framed
+ * board is the focal point.
+ */
+
+/* ================================================================ *
+ * app shell + soft light backdrop
+ * ================================================================ */
+#app,
+.app-shell {
+  --topbar-h: clamp(56px, 7vh, 76px);
+  --deck-h: clamp(126px, 15vh, 158px);
+  /* the playfield status rail — a frame header above the board that holds
+   * the drop / penalty / danger chips clear of the falling cards */
+  --board-rail-h: clamp(30px, 4.3vh, 38px);
+  --board-rail-gap: 8px;
+
+  position: relative;
+  z-index: 1; /* sits above the fixed .wallpaper layer */
+  width: 100vw;
+  height: 100vh;   /* fallback */
+  height: 100dvh;  /* dynamic viewport unit */
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: var(--topbar-h) 1fr var(--deck-h);
+  background: transparent; /* the wallpaper shows through the gutters */
+}
+
+/* ================================================================ *
+ * fullscreen wallpaper background (local assets — see game/wallpaper.js)
+ * ================================================================ */
+.wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none; /* purely decorative — never intercepts input */
+  background-color: #11141d; /* shown until the image paints */
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  /* a very slow, subtle ambient drift (Ken Burns) — the slight scale keeps
+   * the image edges off-screen so the drift never reveals a seam */
+  transform-origin: center;
+  animation: wallpaperDrift 78s ease-in-out infinite alternate;
+}
+
+@keyframes wallpaperDrift {
+  from {
+    transform: scale(1.05);
+  }
+  to {
+    transform: scale(1.11) translate3d(-1.1%, -1.6%, 0);
+  }
+}
+
+/* faint technical grid — keeps the Datafall identity over any photo */
+.wallpaper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+/* readability overlay + a gentle edge vignette. Kept soft so the scenery
+ * stays visible — it just steers focus toward the centred board. */
+.wallpaper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      125% 108% at 50% 40%,
+      transparent 48%,
+      rgba(8, 10, 16, 0.6) 100%
+    ),
+    linear-gradient(
+      rgba(12, 15, 22, var(--wallpaper-overlay-opacity)),
+      rgba(12, 15, 22, var(--wallpaper-overlay-opacity))
+    );
+}
+
+.topbar,
+.game-stage,
+.command-deck {
+  position: relative;
+  z-index: 1;
+}
+
+/* one-shot entrance — fast and subtle */
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.topbar {
+  animation: riseIn 0.4s ease both;
+}
+.left-panel {
+  animation: riseIn 0.46s ease 0.06s both;
+}
+.board-wrap {
+  animation: riseIn 0.5s ease 0.03s both;
+}
+.right-panel {
+  animation: riseIn 0.46s ease 0.09s both;
+}
+.command-deck {
+  animation: riseIn 0.44s ease 0.12s both;
+}
+
+/* ================================================================ *
+ * top bar — translucent dark-glass header floating over the wallpaper
+ * (NOT a solid white slab — the scenery shows through)
+ * ================================================================ */
+.topbar {
+  background: var(--shell-bg);
+  -webkit-backdrop-filter: blur(var(--shell-blur)) saturate(1.3);
+  backdrop-filter: blur(var(--shell-blur)) saturate(1.3);
+  border-bottom: 1px solid var(--shell-border);
+  /* soft drop shadow + a hairline of inner edge light along the bottom */
+  box-shadow: var(--shell-shadow), inset 0 -1px 0 var(--shell-edge);
+}
+
+/* thin red accent line under the top bar */
+.topbar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--red) 16%,
+    var(--red) 84%,
+    transparent
+  );
+}
+
+.topbar-inner {
+  width: min(98vw, var(--cockpit-max));
+  height: 100%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 0 0.35rem;
+}
+
+.tb-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex: none;
+}
+
+.tb-mark {
+  font-size: var(--font-title);
+  font-weight: 900;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  color: var(--shell-text);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
+}
+
+.tb-accent {
+  color: var(--red);
+}
+
+.tb-badge {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--surface);
+  background: var(--red);
+  padding: 0.3rem 0.6rem;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+/* mode tabs — a translucent segmented control on the glass header */
+.tb-modes {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: 1 1 auto;
+  justify-content: center;
+  min-width: 0;
+  padding: 3px;
+  background: var(--shell-bg-soft);
+  border: 1px solid var(--shell-border);
+  border-radius: var(--radius-md);
+}
+
+.mode-btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  color: var(--shell-text-dim);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.mode-btn:not(:disabled):hover {
+  background: var(--shell-control);
+  border-color: var(--shell-control-border);
+  color: var(--shell-text);
+}
+
+.mode-btn.is-active,
+.mode-btn.is-active:not(:disabled):hover {
+  background: var(--red);
+  border-color: var(--red-dark);
+  color: var(--surface);
+}
+
+.tb-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: none;
+}
+
+.tb-stats {
+  display: flex;
+  gap: 1.05rem;
+}
+
+.tb-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1;
+  min-width: 0;
+}
+
+.tb-stat-k {
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--shell-text-dim);
+  margin-bottom: 0.26rem;
+}
+
+.tb-stat-v {
+  max-width: 100%;
+  font-family: var(--font-mono);
+  font-size: var(--font-stat);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--shell-text);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tb-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+#btn-start {
+  background: var(--red);
+  border-color: var(--red-dark);
+  color: var(--surface);
+}
+
+#btn-start:not(:disabled):hover {
+  background: var(--red-dark);
+  border-color: var(--red-dark);
+  color: var(--surface);
+}
+
+/* restart + menu — translucent "ghost" buttons that blend into the glass
+ * header; secondary to the solid-red START call-to-action */
+#btn-restart,
+#btn-menu {
+  background: var(--shell-control);
+  border-color: var(--shell-control-border);
+  color: var(--shell-text);
+}
+
+#btn-restart:not(:disabled):hover,
+#btn-menu:not(:disabled):hover {
+  background: var(--shell-control-hover);
+  border-color: var(--red);
+  color: var(--shell-text);
+}
+
+/* ================================================================ *
+ * game stage — centres the cockpit
+ * ================================================================ */
+.game-stage {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 1.6vh, 20px) clamp(14px, 2vw, 30px);
+  overflow: hidden;
+}
+
+/* the 3-column cockpit: support · HERO playfield · support.
+ * the centre column is the dominant element on screen. */
+.game-cockpit {
+  width: min(98vw, var(--cockpit-max));
+  height: 100%;
+  display: grid;
+  grid-template-columns:
+    var(--panel-w)
+    minmax(0, var(--board-w))
+    var(--panel-w);
+  gap: var(--cockpit-gap);
+  align-items: stretch;
+  justify-content: center;
+  min-height: 0;
+}
+
+/* ================================================================ *
+ * side panels — white cards, clearly lifted off the backdrop
+ * ================================================================ */
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.6vh, 16px);
+  align-self: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel-block {
+  display: flex;
+  flex-direction: column;
+  /* light glass card — floats over the wallpaper but stays fully readable */
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  -webkit-backdrop-filter: blur(var(--panel-blur));
+  backdrop-filter: blur(var(--panel-blur));
+  /* a deeper shadow so the glass cards lift cleanly off the wallpaper */
+  box-shadow: 0 2px 8px rgba(8, 10, 16, 0.22),
+    0 22px 42px -20px rgba(8, 10, 16, 0.7);
+  padding: 0.85rem 0.9rem 0.95rem;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--text);
+}
+
+/* the active-problem panel: white card with a red left stripe */
+.panel-block.panel-accent {
+  border-left: 4px solid var(--red);
+}
+
+/* ---- active-problem card -------------------------------------- */
+.problem-code {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.8rem 0.85rem;
+  /* bounded so long ASCII / endian prompts can never expand the panel */
+  max-height: clamp(140px, 22vh, 220px);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.problem-code.flash-correct {
+  animation: flashCorrect 0.5s ease-out;
+}
+
+@keyframes flashCorrect {
+  0% {
+    background: var(--red-soft);
+    box-shadow: inset 0 0 0 2px var(--red);
+  }
+  100% {
+    background: var(--surface-soft);
+    box-shadow: inset 0 0 0 2px transparent;
+  }
+}
+
+.pc-meta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.pc-op {
+  display: block;
+  max-width: 100%;
+  width: max-content;
+  margin: 0.5rem 0 0.55rem;
+  padding: 0.24rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--red-dark);
+  background: var(--red-soft);
+  border: 1px solid rgba(215, 25, 63, 0.4);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* the question — wraps to at most two lines, then truncates */
+.pc-prompt {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-family: var(--font-mono);
+  font-size: var(--font-question);
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  overflow: hidden;
+}
+
+.pc-hint {
+  margin-top: 0.6rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pc-empty {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  color: var(--text-soft);
+}
+
+/* redacted active-problem panel — shown in place of the prompt while paused */
+.pc-hidden {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+}
+
+.pc-hidden-mark {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  letter-spacing: 0.12em;
+  color: var(--border-strong);
+  user-select: none;
+}
+
+.pc-hidden-text {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--text-soft);
+}
+
+/* ---- state grid ----------------------------------------------- */
+.state-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.state-cell {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.52rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.sc-key {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-val {
+  max-width: 100%;
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.state-cell.is-danger {
+  border-color: var(--red);
+  background: var(--surface-red);
+}
+
+.state-cell.is-danger .sc-val {
+  color: var(--red-dark);
+}
+
+/* ---- next queue ----------------------------------------------- */
+.queue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: hidden;
+}
+
+.queue-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.58rem;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+}
+
+/* the up-next item is highlighted */
+.queue-item.is-next {
+  border-color: var(--red);
+  background: var(--surface-red);
+}
+
+.qi-id {
+  flex: none;
+  font-size: 0.72rem;
+  color: var(--text-soft);
+}
+
+.qi-dir {
+  flex: none;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--surface);
+  background: var(--red);
+  padding: 0.14rem 0.42rem;
+  border-radius: 4px;
+}
+
+.qi-prompt {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.queue-item.is-next .qi-prompt {
+  color: var(--text);
+}
+
+/* ---- board status HUD (live drop · contextual penalty · danger) -----
+ * the chip group lives in the .board-rail (the frame header), right-
+ * aligned — it sits OUTSIDE the play area, so it can never overlap a
+ * falling question card. Shown only while playing (toggled by main.js). */
+.board-hud {
+  display: none;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  pointer-events: none; /* purely informational — never intercepts input */
+}
+
+.board-hud.is-shown {
+  display: flex;
+}
+
+.hud-chip {
+  display: flex;
+  align-items: baseline;
+  gap: 0.42rem;
+  padding: 0.32rem 0.66rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(208, 213, 221, 0.9);
+  box-shadow: 0 4px 14px rgba(8, 10, 16, 0.38);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.hud-k {
+  font-family: var(--font-sans);
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.hud-v {
+  font-size: 0.84rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+/* penalty + danger chips are contextual — hidden until main.js shows them */
+.hud-chip--penalty,
+.hud-chip--danger {
+  display: none;
+}
+
+.hud-chip--penalty.is-shown,
+.hud-chip--danger.is-shown {
+  display: flex;
+}
+
+/* penalty — a temporary red status effect on the active card's fall speed */
+.hud-chip--penalty {
+  background: var(--surface-red);
+  border-color: var(--red);
+}
+
+.hud-chip--penalty .hud-k {
+  color: var(--red);
+}
+
+.hud-chip--penalty .hud-v {
+  color: var(--red-dark);
+}
+
+/* danger — a solid red alert pill when the stack nears overflow */
+.hud-chip--danger {
+  align-items: center;
+  background: var(--red);
+  border-color: var(--red-dark);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---- log — a clean system feed -------------------------------- */
+.log-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: var(--font-mono);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.log-item {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.28rem 0.5rem;
+  border-radius: 4px;
+  background: var(--surface-soft);
+  border-left: 3px solid var(--border-strong);
+  min-width: 0;
+}
+
+.log-mark {
+  flex: none;
+  width: 1ch;
+  text-align: center;
+  font-weight: 800;
+  color: var(--text-soft);
+}
+
+/* one-line ellipsis — a long log message can never widen the panel */
+.log-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.log-item.k-correct {
+  border-left-color: var(--text);
+}
+.log-item.k-correct .log-text,
+.log-item.k-correct .log-mark {
+  color: var(--text);
+  font-weight: 700;
+}
+.log-item.k-wrong,
+.log-item.k-level,
+.log-item.k-warn,
+.log-item.k-over {
+  border-left-color: var(--red);
+  background: var(--surface-red);
+}
+.log-item.k-wrong .log-text,
+.log-item.k-wrong .log-mark,
+.log-item.k-level .log-text,
+.log-item.k-level .log-mark,
+.log-item.k-warn .log-text,
+.log-item.k-warn .log-mark,
+.log-item.k-over .log-text,
+.log-item.k-over .log-mark {
+  color: var(--red-dark);
+}
+.log-item.k-level .log-text,
+.log-item.k-warn .log-text,
+.log-item.k-over .log-text {
+  font-weight: 700;
+}
+
+.log-empty {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text-soft);
+}
+
+/* ================================================================ *
+ * playfield — the hero (dark, cleanly framed)
+ * ================================================================ */
+/* the playfield column — the dominant element; fills the cockpit cell */
+.board-wrap {
+  position: relative;
+  align-self: stretch;
+  min-height: 0;
+  min-width: 0;
+  /* a column: status rail on top, the playfield below it */
+  display: flex;
+  flex-direction: column;
+  gap: var(--board-rail-gap);
+}
+
+/* ---- playfield status rail (frame header) --------------------- *
+ * a thin glass strip ABOVE the board. The drop / penalty / danger
+ * chips live here, fully outside the play area — a falling question
+ * card can never be reached, let alone overlapped, by them. */
+.board-rail {
+  flex: none;
+  height: var(--board-rail-h);
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.62),
+    rgba(17, 24, 39, 0.52)
+  );
+  -webkit-backdrop-filter: blur(var(--board-blur));
+  backdrop-filter: blur(var(--board-blur));
+  box-shadow: 0 8px 22px -12px rgba(8, 10, 16, 0.7);
+  overflow: hidden;
+}
+
+.rail-label {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.34);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* radial spotlight behind the board — lifts it off the wallpaper */
+.board-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -16% -22%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side, rgba(255, 255, 255, 0.12), transparent 72%),
+    radial-gradient(closest-side, rgba(215, 25, 63, 0.16), transparent 80%);
+}
+
+.pf-board {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  flex: 1 1 auto; /* fills the board-wrap below the status rail */
+  min-height: 0;
+  /* a polished glass panel — semi-transparent so the wallpaper shows
+   * through subtly, with a backdrop blur to keep gameplay readable */
+  background:
+    radial-gradient(120% 58% at 50% -8%, rgba(255, 255, 255, 0.06), transparent 70%),
+    linear-gradient(
+      180deg,
+      rgba(15, 23, 42, var(--board-opacity-top)),
+      rgba(17, 24, 39, var(--board-opacity-bottom))
+    );
+  -webkit-backdrop-filter: blur(var(--board-blur)) saturate(1.1);
+  backdrop-filter: blur(var(--board-blur)) saturate(1.1);
+  /* clean bright frame + a deep drop shadow, an inset glass edge + soft glow */
+  border: 3px solid rgba(255, 255, 255, var(--board-border-alpha));
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow:
+    0 24px 80px -16px rgba(8, 10, 16, 0.6),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 0 44px -10px rgba(215, 25, 63, 0.22),
+    var(--board-focus-glow); /* ambient bloom — keeps the board the hero */
+  transition: box-shadow 0.2s ease;
+}
+
+/* danger / game-over — red frame ring; danger also pulses */
+.pf-board.is-over {
+  box-shadow:
+    0 0 0 2px var(--red),
+    0 30px 70px -18px rgba(0, 0, 0, 0.75),
+    0 0 70px -8px rgba(215, 25, 63, 0.5);
+}
+
+.pf-board.is-danger {
+  animation: dangerPulse 1.4s ease-in-out infinite;
+}
+
+/* escalation — a stronger, faster pulse once the stack is critical */
+.pf-board.is-critical {
+  animation: criticalPulse 0.85s ease-in-out infinite;
+}
+
+@keyframes dangerPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px var(--red),
+      0 0 22px rgba(215, 25, 63, 0.22), var(--shadow);
+  }
+  50% {
+    box-shadow: 0 0 0 2px var(--red),
+      0 0 40px rgba(215, 25, 63, 0.45), var(--shadow);
+  }
+}
+
+@keyframes criticalPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px var(--red),
+      0 0 30px rgba(215, 25, 63, 0.45), var(--shadow);
+  }
+  50% {
+    box-shadow: 0 0 0 3px var(--red-dark),
+      0 0 64px rgba(215, 25, 63, 0.75), var(--shadow);
+  }
+}
+
+/* static empty-row grid drawn behind the cards */
+.pf-grid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pf-slot {
+  flex: 1 1 0;
+  border-bottom: 1px solid var(--board-grid);
+}
+
+.pf-slot:last-child {
+  border-bottom: 0;
+}
+
+/* threshold marker lines */
+/* threshold lines — kept 2px + bright so they stay readable over the
+ * now semi-transparent board (they must not vanish into the wallpaper) */
+.pf-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 2px dashed rgba(255, 255, 255, 0.42);
+  pointer-events: none;
+  /* below the cards (z2): a falling card passes cleanly OVER the
+   * overflow / danger line + label — they never cover card content */
+  z-index: 1;
+}
+
+.pf-line span {
+  position: absolute;
+  /* labels on the LEFT — keeps them clear of the top-right board HUD */
+  left: 10px;
+  top: -0.74rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #d6dae4;
+  /* an opaque notch so the label is readable against any wallpaper */
+  background: var(--board-bg);
+  padding: 0.05rem 0.4rem;
+  border-radius: 3px;
+}
+
+.pf-line--overflow {
+  top: calc(100% / 14);
+  border-top: 2px dashed var(--red);
+}
+
+.pf-line--overflow span {
+  color: #ff6c85;
+}
+
+.pf-line--danger {
+  top: calc(100% * 5 / 14);
+}
+
+/* the overflow line pulses while the board is in danger */
+.pf-board.is-danger .pf-line--overflow {
+  animation: linePulse 1.1s ease-in-out infinite;
+}
+
+@keyframes linePulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* danger banner — CSS-shown while the board is critical */
+.danger-banner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.46rem 0.5rem;
+  background: var(--red);
+  color: var(--surface);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.pf-board.is-danger .danger-banner {
+  display: flex;
+}
+
+/* ---- falling + locked cards ----------------------------------- */
+.pf-cards {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.pf-card {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0 0.85rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  overflow: hidden;
+  white-space: nowrap;
+  /* smooth the active->locked colour change so a lock never hard-cuts.
+   * `top` is intentionally NOT transitioned — the fall is driven per frame. */
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+/* active falling card — bright white, red accent, high contrast on the board */
+.pf-card--active {
+  background: var(--surface);
+  border: 3px solid var(--red);
+  border-left-width: 8px;
+  color: var(--text);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+}
+
+/* locked rows — faded dark cards */
+.pf-card--locked {
+  background: var(--locked-bg);
+  border: 1px solid var(--locked-border);
+  border-left: 8px solid var(--locked-border);
+  color: var(--locked-text);
+}
+
+/* wrong-answer feedback — ONE soft red ring pulse on the active card.
+ * the card stays fully opaque and in place: no fill, no opacity blink,
+ * no board flash. The ring grows then fades back, once. */
+.pf-card.is-wrong {
+  animation: cardWrongPulse 0.2s ease-out;
+}
+
+@keyframes cardWrongPulse {
+  0% {
+    box-shadow:
+      0 0 0 0 rgba(215, 25, 63, 0),
+      0 10px 24px rgba(0, 0, 0, 0.55);
+  }
+  45% {
+    box-shadow:
+      0 0 0 4px rgba(215, 25, 63, 0.34),
+      0 10px 24px rgba(0, 0, 0, 0.55);
+  }
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(215, 25, 63, 0),
+      0 10px 24px rgba(0, 0, 0, 0.55);
+  }
+}
+
+/* lock feedback — the card settles into the stack with a small vertical
+ * bump. no flash, no opacity blink — just a soft positional ease. */
+.pf-card.is-locking {
+  animation: cardLockSettle 0.22s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+@keyframes cardLockSettle {
+  0% {
+    transform: translateY(-4px);
+  }
+  60% {
+    transform: translateY(1px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.pf-card-id {
+  flex: none;
+  font-size: 0.82rem;
+  color: var(--text-soft);
+}
+
+.pf-card--locked .pf-card-id {
+  color: var(--locked-text);
+}
+
+.pf-card-tag {
+  flex: none;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--surface);
+  background: var(--red);
+  padding: 0.18rem 0.55rem;
+  border-radius: 5px;
+}
+
+.pf-card--locked .pf-card-tag {
+  background: #3a4159;
+  color: #c2c8d6;
+}
+
+/* the protected question-text area — flexes to fill the space between the
+ * id/badge and the (optional) type label, and wraps to AT MOST two lines
+ * before ellipsis-clamping. Never single-line-clipped; never overlapped. */
+.pf-card-prompt {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--font-card);
+  font-weight: 600;
+  line-height: 1.22;
+  white-space: normal;
+  overflow-wrap: anywhere; /* a long unbroken token can still break */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.pf-card-dir {
+  flex: none;
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+  color: var(--text-soft);
+}
+
+.pf-card--locked .pf-card-dir {
+  color: var(--locked-text);
+}
+
+/* ---- board privacy mask (paused) ------------------------------ *
+ * an OPAQUE layer over the whole playfield while paused. blur alone is
+ * not enough — text stays recognisable — so this fully occludes every
+ * card/line/banner behind it. The pause modal (.pf-overlay) sits above. */
+.board-privacy-mask {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  align-items: center;
+  justify-content: center;
+  /* fully opaque — no problem text can show through */
+  background:
+    linear-gradient(180deg, var(--board-bg) 0%, #0c0e15 100%);
+}
+
+.board-privacy-mask::before {
+  /* faint technical grid so the masked board still reads as a surface */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.bpm-label {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.22);
+  border-top: 1px solid rgba(215, 25, 63, 0.5);
+  padding-top: 0.5rem;
+}
+
+.app-shell.is-paused .board-privacy-mask {
+  display: flex;
+}
+
+/* ---- overlay (idle / paused / gameover) ----------------------- */
+.pf-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30; /* above .board-privacy-mask (20) so the modal stays visible */
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(21 24 33 / 64%);
+  backdrop-filter: blur(2px);
+}
+
+.pf-overlay.is-shown {
+  display: flex;
+}
+
+.pf-overlay-box {
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 5px solid var(--red);
+  border-radius: var(--radius);
+  box-shadow: 0 40px 90px -20px rgba(0, 0, 0, 0.8);
+  padding: clamp(1.5rem, 4vh, 2.6rem) clamp(1.8rem, 4vw, 3.2rem);
+  max-width: 92%;
+  color: var(--text);
+}
+
+.ov-kicker {
+  margin: 0 0 0.55rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+/* game-over kicker: a red warning stripe */
+.ov-kicker--alert {
+  display: inline-block;
+  padding: 0.28rem 0.85rem;
+  color: #ffffff;
+  background: var(--red);
+  border-radius: var(--radius-sm);
+}
+
+.ov-title {
+  font-size: clamp(2rem, 5.4vh, 3rem);
+  font-weight: 900;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  margin: 0 0 0.7rem;
+  color: var(--text);
+}
+
+/* STACK OVERFLOW title — bigger, with a red glitch glow */
+.ov-title--over {
+  margin-top: 0.45rem;
+  font-size: clamp(2.2rem, 6.2vh, 3.4rem);
+  color: var(--red);
+  text-shadow: 2px 0 rgba(21, 24, 33, 0.18), 0 0 26px rgba(215, 25, 63, 0.4);
+}
+
+.ov-line {
+  font-size: 0.98rem;
+  color: var(--text-muted);
+  margin: 0.3rem 0;
+}
+
+.ov-line strong {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.ov-hint {
+  margin-top: 1.1rem;
+  font-size: 0.86rem;
+  color: var(--text-soft);
+}
+
+.ov-hint kbd {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 4px;
+  padding: 0.12rem 0.44rem;
+  font-size: 0.8rem;
+}
+
+/* ================================================================ *
+ * command dock — the answer dock (keyboard-driven; no on-screen keypad)
+ * ================================================================ */
+.command-deck {
+  /* translucent dark-glass footer — mirrors the header, never a white slab */
+  background: var(--shell-bg);
+  -webkit-backdrop-filter: blur(var(--shell-blur)) saturate(1.3);
+  backdrop-filter: blur(var(--shell-blur)) saturate(1.3);
+  border-top: 1px solid var(--shell-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+  box-shadow: var(--shell-shadow), inset 0 1px 0 var(--shell-edge);
+  overflow: hidden;
+}
+
+/* red accent line along the top of the dock */
+.command-deck::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--red) 16%,
+    var(--red) 84%,
+    transparent
+  );
+}
+
+/* the answer dock — caret · input · submit in one prominent framed bar */
+.answer-row {
+  position: relative; /* anchors the pause mask overlay */
+  width: min(900px, 96%);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.85rem;
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.5rem 0.5rem 1.2rem;
+  box-shadow: 0 4px 16px rgba(8, 10, 16, 0.18);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.answer-row:focus-within {
+  border-color: var(--red);
+  box-shadow:
+    0 0 0 4px rgba(215, 25, 63, 0.2),
+    0 8px 24px rgba(215, 25, 63, 0.28);
+}
+
+/* pause mask — hidden by default, covers the whole answer dock while the
+ * game is explicitly paused so the typed answer is never readable. */
+.answer-mask {
+  display: none;
+  position: absolute;
+  inset: -2px; /* cover the row's own 2px border too */
+  z-index: 5;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  background: var(--board-bg);
+  color: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: default;
+  user-select: none;
+}
+
+.app-shell.is-paused .answer-mask {
+  display: flex;
+}
+
+/* shake effect (applied by game/effects.js) — fxShake drives the input-dock
+ * shake on a wrong answer and the single game-over impact. The board itself
+ * is never shaken on a normal wrong/lock event (that read as a flicker). */
+.fx-shake {
+  animation: fxShake 0.18s ease-in-out;
+}
+
+@keyframes fxShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  55% {
+    transform: translateX(4px);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+}
+
+.prompt-caret {
+  font-family: var(--font-mono);
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--red);
+  line-height: 1;
+}
+
+.answer-input {
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--font-input);
+  font-weight: 600;
+  padding: 0.86rem 0.3rem;
+}
+
+.answer-input::placeholder {
+  color: var(--text-soft);
+  font-weight: 400;
+}
+
+.answer-input:disabled {
+  color: var(--text-soft);
+}
+
+#btn-submit {
+  align-self: stretch;
+  padding: 0 1.9rem;
+  font-size: 0.96rem;
+  background: var(--red);
+  border-color: var(--red-dark);
+  color: var(--surface);
+}
+
+#btn-submit:not(:disabled):hover {
+  background: var(--red-dark);
+  border-color: var(--red-dark);
+  color: var(--surface);
+}
+
+/* compact shortcut hint + Shortcuts button under the answer dock */
+.deck-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  margin: 0;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.deck-hint-text {
+  min-width: 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  color: var(--shell-text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* translucent "ghost" buttons that blend into the glass footer */
+.deck-hint-btn {
+  flex: none;
+  padding: 0.34rem 0.85rem;
+  font-size: 0.68rem;
+  color: var(--shell-text-dim);
+  background: var(--shell-control);
+  border: 1px solid var(--shell-control-border);
+}
+
+.deck-hint-btn:not(:disabled):hover {
+  background: var(--shell-control-hover);
+  border-color: var(--red);
+  color: var(--shell-text);
+}
+
+/* ================================================================ *
+ * keyboard shortcuts help modal
+ * ================================================================ */
+.sc-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgb(21 24 33 / 55%);
+  backdrop-filter: blur(2px);
+}
+
+.sc-overlay.is-open {
+  display: flex;
+}
+
+.sc-modal {
+  width: min(440px, 100%);
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--red);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-pop);
+}
+
+.sc-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  border-bottom: 2px solid var(--red);
+}
+
+.sc-modal-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.sc-close {
+  flex: none;
+  width: 1.7rem;
+  height: 1.7rem;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--text-muted);
+  background: var(--surface-soft);
+}
+
+.sc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.45rem 0.65rem;
+}
+
+.sc-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.42rem 0.35rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.sc-list li:last-child {
+  border-bottom: 0;
+}
+
+.sc-label {
+  font-size: 0.8rem;
+  color: var(--text);
+}
+
+.sc-keys {
+  display: flex;
+  align-items: center;
+  gap: 0.22rem;
+  flex: none;
+}
+
+.sc-or {
+  margin: 0 0.15rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+/* keycap-style key labels */
+.sc-list kbd {
+  display: inline-block;
+  min-width: 1.5rem;
+  padding: 0.16rem 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text);
+  background: var(--surface-soft);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+}
+
+.sc-foot {
+  margin: 0;
+  padding: 0.55rem 1rem 0.8rem;
+  font-size: 0.66rem;
+  text-align: center;
+  color: var(--text-soft);
+}
+
+/* ================================================================ *
+ * responsive — desktop-first; nothing here may add page scroll
+ * ================================================================ */
+
+/* tighten the support columns on smaller desktops — the board stays large.
+ * less-important content is dropped here, not allowed to overflow. */
+@media (width <= 1280px) {
+  #app,
+  .app-shell {
+    --panel-w: clamp(204px, 17vw, 252px);
+    --cockpit-gap: clamp(12px, 1.4vw, 20px);
+  }
+
+  /* hide the directive label on falling cards — keeps the prompt readable */
+  .pf-card-dir {
+    display: none;
+  }
+
+  /* trim the next queue to 3 items and the log to 4 rows */
+  .queue-list .queue-item:nth-child(n + 4),
+  .log-list .log-item:nth-child(n + 5) {
+    display: none;
+  }
+}
+
+/* smaller desktops: drop the brand chip when horizontal space is tight */
+@media (width <= 1080px) {
+  .tb-badge {
+    display: none;
+  }
+}
+
+/* short screens: trim chrome so the board keeps its height */
+@media (height <= 800px) {
+  #app,
+  .app-shell {
+    --topbar-h: clamp(50px, 6.6vh, 60px);
+    --deck-h: clamp(116px, 15.5vh, 144px);
+  }
+
+  .panel-block {
+    padding: 0.6rem 0.66rem 0.68rem;
+  }
+
+  .side-panel {
+    gap: 9px;
+  }
+
+  /* fewer log rows when vertical space is scarce */
+  .log-list .log-item:nth-child(n + 5) {
+    display: none;
+  }
+}
+
+/* very short viewport: drop the log panel entirely — board + active
+ * problem + input are the priority and must stay fully visible */
+@media (height <= 680px) {
+  .right-panel .panel-block:last-child {
+    display: none;
+  }
+
+  #app,
+  .app-shell {
+    --deck-h: clamp(104px, 15vh, 128px);
+  }
+
+  .deck-hint {
+    display: none;
+  }
+}
+
+/* narrow / tablet: hide the support panels, keep a big board + the dock */
+@media (width <= 820px) {
+  #app,
+  .app-shell {
+    --board-w: 96vw;
+  }
+
+  .game-cockpit {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side-panel {
+    display: none;
+  }
+
+  /* drop the rail's decorative label — give the status chips the room */
+  .rail-label {
+    display: none;
+  }
+
+  .board-rail {
+    justify-content: flex-end;
+  }
+
+  .topbar-inner {
+    width: 100%;
+    gap: 0.55rem;
+  }
+
+  .tb-modes {
+    gap: 2px;
+  }
+
+  .mode-btn {
+    padding: 0.4rem 0.55rem;
+    font-size: 0.7rem;
+  }
+
+  /* trim the topbar action buttons so START / RESTART / MENU all fit */
+  .tb-actions {
+    gap: 0.3rem;
+  }
+
+  .tb-actions button {
+    padding: 0.42rem 0.6rem;
+  }
+
+  .tb-stats {
+    gap: 0.7rem;
+  }
+
+  .answer-row {
+    width: 100%;
+  }
+}
+
+/* ================================================================ *
+ * effects layer + feedback animations (driven by game/effects.js)
+ * ================================================================ */
+.fx-layer {
+  position: absolute;
+  /* overlays the board only (not the status rail above it) so countdown
+   * and floating feedback stay aligned with the falling cards */
+  top: calc(var(--board-rail-h) + var(--board-rail-gap));
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: var(--radius-md);
+}
+
+/* effect elements are purely decorative — never intercept clicks */
+.fx-layer > * {
+  pointer-events: none;
+}
+
+/* full-layer centred wrapper — countdown digit / GO */
+.fx-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --- intro countdown 3 / 2 / 1 --- */
+.fx-count {
+  font-family: var(--font-mono);
+  font-size: clamp(4rem, 22vh, 9rem);
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 0 28px rgba(215, 25, 63, 0.9), 0 6px 18px rgba(0, 0, 0, 0.6);
+  animation: fxCount 0.62s ease-out forwards;
+}
+
+@keyframes fxCount {
+  0% { opacity: 0; transform: scale(1.9); }
+  22% { opacity: 1; transform: scale(1); }
+  72% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.78); }
+}
+
+/* --- GO! --- */
+.fx-go {
+  font-family: var(--font-mono);
+  font-size: clamp(3.2rem, 17vh, 6.6rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--red);
+  text-shadow: 0 0 34px rgba(215, 25, 63, 0.95), 0 0 14px rgba(255, 255, 255, 0.8);
+  animation: fxGo 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+}
+
+@keyframes fxGo {
+  0% { opacity: 0; transform: scale(0.5); }
+  35% { opacity: 1; transform: scale(1.18); }
+  55% { transform: scale(1); }
+  78% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.05); }
+}
+
+/* --- banners (LEVEL n / DANGER) --- */
+.fx-banner {
+  position: absolute;
+  left: 50%;
+  top: 15%;
+  padding: 0.4rem 1.4rem;
+  font-family: var(--font-sans);
+  font-size: clamp(0.95rem, 3.2vh, 1.5rem);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #ffffff;
+  border-radius: var(--radius-sm);
+  animation: fxBanner 1s ease-out forwards;
+}
+
+@keyframes fxBanner {
+  0% { opacity: 0; transform: translate(-50%, -14px) scale(0.9); }
+  18% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  78% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -10px) scale(1); }
+}
+
+.fx-banner--level {
+  background: var(--red);
+  box-shadow: 0 8px 24px rgba(215, 25, 63, 0.5);
+}
+
+.fx-banner--danger {
+  background: var(--red-dark);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25), 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* --- floating feedback text (+score / COMBO / WRONG / LOCKED) --- */
+.fx-text {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.fx-float {
+  animation: fxFloat 0.85s ease-out forwards;
+}
+
+@keyframes fxFloat {
+  0% { opacity: 0; transform: translate(-50%, calc(-50% + 6px)) scale(0.75); }
+  20% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+  38% { transform: translate(-50%, calc(-50% - 10px)) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, calc(-50% - 48px)) scale(0.95); }
+}
+
+.fx-float--score {
+  font-size: 1.45rem;
+  color: #ffffff;
+  text-shadow: 0 0 14px rgba(215, 25, 63, 0.85), 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+.fx-float--combo {
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  color: #ff5a73;
+}
+.fx-float--warn {
+  font-size: 1.35rem;
+  letter-spacing: 0.12em;
+  color: #ff5a73;
+  text-shadow: 0 0 14px rgba(215, 25, 63, 0.9);
+}
+.fx-float--warn-sub {
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  color: #ff8c9d;
+}
+.fx-float--lock {
+  font-size: 0.85rem;
+  letter-spacing: 0.22em;
+  color: var(--board-label);
+}
+
+/* --- particle "data bits" burst --- */
+.fx-particle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+  will-change: transform, opacity;
+}
+
+.fx-particle--red {
+  color: #ff5068;
+}
+
+/* --- intro GO burst (one-time, on game start only — never on a mistake) --- */
+.fx-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.4),
+    transparent 62%
+  );
+  animation: fxFlash 0.5s ease-out forwards;
+}
+
+@keyframes fxFlash {
+  0% { opacity: 0.7; }
+  100% { opacity: 0; }
+}
+
+/* --- game-over red scan wave: a band that sweeps top -> bottom --- */
+.fx-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 26%;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(215, 25, 63, 0.55) 50%,
+    transparent
+  );
+  animation: fxWave 0.5s ease-in forwards;
+}
+
+@keyframes fxWave {
+  0% { top: -26%; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+/* --- stat-tile pop (score / combo / level) --- */
+.fx-pop {
+  animation: fxPop 0.32s ease-out;
+}
+
+@keyframes fxPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+/* --- next-queue item entrance --- */
+.queue-item {
+  animation: fxQueueIn 0.22s ease both;
+}
+
+@keyframes fxQueueIn {
+  0% { opacity: 0.25; transform: translateX(9px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+/* --- game-over overlay buttons + entrance --- */
+.pf-overlay.is-shown .pf-overlay-box {
+  animation: fxOverlayIn 0.32s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+/* game-over: hold the card hidden ~0.34s so the shake + red wave land
+ * first, then scale it in — a staged, cinematic reveal */
+.pf-overlay.is-gameover .pf-overlay-box {
+  animation: fxOverlayIn 0.42s cubic-bezier(0.2, 0.9, 0.2, 1) 0.34s both;
+}
+
+@keyframes fxOverlayIn {
+  0% { opacity: 0; transform: scale(0.9) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.ov-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+  margin-top: 0.95rem;
+}
+
+.ov-btn {
+  padding: 0.5rem 1.15rem;
+  font-size: 0.78rem;
+  background: var(--surface-soft);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+
+.ov-btn:not(:disabled):hover {
+  border-color: var(--red);
+  color: var(--red-dark);
+}
+
+.ov-btn--primary {
+  background: var(--red);
+  border-color: var(--red-dark);
+  color: #ffffff;
+}
+
+.ov-btn--primary:not(:disabled):hover {
+  background: var(--red-dark);
+  color: #ffffff;
+}
+
+.ov-tag {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0.07rem 0.42rem;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: var(--red);
+  border-radius: 4px;
+}
+
+/* --- subtle ambient motion (very slow, non-distracting) --- */
+.board-wrap::before {
+  animation: fxGlowPulse 7s ease-in-out infinite;
+}
+
+@keyframes fxGlowPulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+/* opacity-only fallback used when reduced motion is requested */
+@keyframes fxFadeSimple {
+  0% { opacity: 0; }
+  14% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* drop entrance / pulse / shake / pop / queue / ambient + scan motion */
+  .wallpaper,
+  .topbar,
+  .left-panel,
+  .board-wrap,
+  .right-panel,
+  .command-deck,
+  .pf-board.is-danger,
+  .pf-board.is-critical,
+  .pf-board.is-danger .pf-line--overflow,
+  .problem-code.flash-correct,
+  .pf-card.is-wrong,
+  .pf-card.is-locking,
+  .fx-shake,
+  .fx-pop,
+  .fx-wave,
+  .queue-item,
+  .pf-overlay.is-shown .pf-overlay-box,
+  .pf-overlay.is-gameover .pf-overlay-box,
+  .board-wrap::before {
+    animation: none;
+  }
+
+  /* keep countdown / banners / floating text, but as a plain opacity fade —
+   * particles and shakes are already skipped in game/effects.js */
+  .fx-count,
+  .fx-go,
+  .fx-banner,
+  .fx-float,
+  .fx-flash {
+    animation-name: fxFadeSimple;
+    transform: none;
+  }
+
+  /* a centred banner still needs its horizontal centring */
+  .fx-banner {
+    transform: translateX(-50%);
+  }
+
+  /* the game-over card must still appear (it carries the Retry button) */
+  .pf-overlay.is-gameover .pf-overlay-box {
+    opacity: 1;
+  }
+}

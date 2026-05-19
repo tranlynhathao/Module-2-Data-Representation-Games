@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Datafall scenic wallpaper — "Pines": a pine treeline at dusk. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#23344f"/>
+      <stop offset="0.5" stop-color="#5e6f86"/>
+      <stop offset="0.8" stop-color="#d0a487"/>
+      <stop offset="1" stop-color="#f3d3a4"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.86" r="0.52">
+      <stop offset="0" stop-color="#fff0cf" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#fff0cf" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#sun)"/>
+  <path d="M0 668 Q 420 606 880 656 T 1600 638 V1000 H0 Z" fill="#5a647a" opacity="0.5"/>
+  <path d="M0 1000 L0 720 L50 656 L100 720 L150 640 L200 720 L250 662 L300 720 L350 648 L400 720 L450 664 L500 720 L550 642 L600 720 L650 660 L700 720 L750 650 L800 720 L850 666 L900 720 L950 644 L1000 720 L1050 658 L1100 720 L1150 652 L1200 720 L1250 664 L1300 720 L1350 646 L1400 720 L1450 660 L1500 720 L1550 650 L1600 720 L1600 1000 Z" fill="#33405a" opacity="0.72"/>
+  <path d="M0 1000 L0 800 L50 688 L100 800 L150 702 L200 800 L250 670 L300 800 L350 696 L400 800 L450 682 L500 800 L550 708 L600 800 L650 664 L700 800 L750 694 L800 800 L850 686 L900 800 L950 704 L1000 800 L1050 672 L1100 800 L1150 698 L1200 800 L1250 690 L1300 800 L1350 706 L1400 800 L1450 676 L1500 800 L1550 700 L1600 800 L1600 1000 Z" fill="#161d2e" opacity="0.96"/>
+</svg>

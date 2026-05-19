@@ -1,0 +1,54 @@
+# --- dependencies ---
+node_modules/
+
+# --- build output (none today — Datafall has no build step — kept defensively) ---
+dist/
+build/
+.vite/
+
+# --- environment / secrets ---
+.env
+.env.*
+!.env.example
+
+# --- logs ---
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# --- OS files ---
+.DS_Store
+Thumbs.db
+
+# --- editor / IDE ---
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+
+# --- cache / temp ---
+.cache/
+.tmp/
+temp/
+*.tmp
+
+# --- test / coverage ---
+coverage/
+
+# --- media captures / local recordings (keep these OUT of the repo) ---
+*.mov
+*.mp4
+*.webm
+*.mkv
+*.avi
+
+# --- local screenshots / design captures ---
+screenshots/
+recordings/
+
+# --- local notes & scratch files ---
+notes.local.*
+todo.local.*

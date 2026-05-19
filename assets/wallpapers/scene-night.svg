@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Datafall scenic wallpaper — "Night": calm twilight over dark hills. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1130"/>
+      <stop offset="0.5" stop-color="#22264f"/>
+      <stop offset="1" stop-color="#5a466a"/>
+    </linearGradient>
+    <radialGradient id="moon" cx="0.76" cy="0.26" r="0.32">
+      <stop offset="0" stop-color="#f4f0ff" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#f4f0ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#moon)"/>
+  <circle cx="1216" cy="260" r="48" fill="#f6f2ff" opacity="0.9"/>
+  <g fill="#ffffff">
+    <circle cx="180" cy="150" r="2.4" opacity="0.85"/>
+    <circle cx="340" cy="280" r="1.8" opacity="0.6"/>
+    <circle cx="520" cy="120" r="2.6" opacity="0.9"/>
+    <circle cx="700" cy="240" r="1.6" opacity="0.55"/>
+    <circle cx="860" cy="96" r="2.2" opacity="0.8"/>
+    <circle cx="980" cy="320" r="1.8" opacity="0.6"/>
+    <circle cx="1120" cy="150" r="2.4" opacity="0.85"/>
+    <circle cx="1420" cy="120" r="2" opacity="0.7"/>
+    <circle cx="1500" cy="300" r="1.6" opacity="0.5"/>
+    <circle cx="260" cy="380" r="1.6" opacity="0.5"/>
+    <circle cx="620" cy="420" r="1.8" opacity="0.55"/>
+  </g>
+  <path d="M0 642 Q 360 568 760 632 T 1600 600 V1000 H0 Z" fill="#3a3157" opacity="0.6"/>
+  <path d="M0 760 Q 420 686 900 752 T 1600 728 V1000 H0 Z" fill="#221d3a" opacity="0.82"/>
+  <path d="M0 884 Q 380 818 820 878 T 1600 856 V1000 H0 Z" fill="#111020" opacity="0.95"/>
+</svg>

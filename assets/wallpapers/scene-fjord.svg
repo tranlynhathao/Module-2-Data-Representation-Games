@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Datafall scenic wallpaper — "Fjord": misty cliffs over still water. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#243a44"/>
+      <stop offset="0.55" stop-color="#5a7f86"/>
+      <stop offset="1" stop-color="#bcccc9"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8ea3a3"/>
+      <stop offset="1" stop-color="#1f3036"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <path d="M0 588 L210 360 L356 588 Z M1244 588 L1404 320 L1600 588 L1600 588 Z" fill="#3c545a" opacity="0.55"/>
+  <path d="M0 700 L0 250 L300 360 L470 700 Z" fill="#27393e" opacity="0.95"/>
+  <path d="M1600 700 L1600 210 L1230 330 L1070 700 Z" fill="#223338" opacity="0.96"/>
+  <path d="M380 700 L560 470 L720 700 Z" fill="#33484c" opacity="0.85"/>
+  <path d="M900 700 L1080 510 L1240 700 Z" fill="#2e4347" opacity="0.85"/>
+  <rect y="700" width="1600" height="300" fill="url(#water)"/>
+  <path d="M380 700 L560 884 L720 700 Z" fill="#1d2e33" opacity="0.4"/>
+  <path d="M900 700 L1080 866 L1240 700 Z" fill="#1d2e33" opacity="0.4"/>
+  <rect y="684" width="1600" height="40" fill="#cdd9d6" opacity="0.14"/>
+</svg>

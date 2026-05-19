@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>datafall — CyberJutsu Game</title>
+    <meta name="description" content="Datafall — a fullscreen data representation falling puzzle, CyberJutsu Game" />
+    <!-- empty favicon: suppresses a stray 404 on static servers -->
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./src/styles/base.css" />
+    <link rel="stylesheet" href="./src/styles/game.css" />
+  </head>
+  <body>
+    <!-- fullscreen wallpaper background (local assets — see wallpaper.js) -->
+    <div class="wallpaper" id="wallpaper" aria-hidden="true"></div>
+
+    <!-- fixed fullscreen app shell: topbar / game stage / command deck -->
+    <div id="app" class="app-shell">
+      <!-- ===== top bar ========================================== -->
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="tb-brand">
+            <span class="tb-mark">DATA<span class="tb-accent">FALL</span></span>
+            <span class="tb-badge">CyberJutsu Game</span>
+          </div>
+
+          <nav class="tb-modes" aria-label="program mode">
+            <button class="mode-btn" data-mode="binary" type="button">binary</button>
+            <button class="mode-btn" data-mode="hex" type="button">hex</button>
+            <button class="mode-btn" data-mode="ascii" type="button">ascii</button>
+            <button class="mode-btn" data-mode="memory" type="button">memory</button>
+            <button class="mode-btn" data-mode="mixed" type="button">mixed</button>
+          </nav>
+
+          <div class="tb-right">
+            <div class="tb-stats" id="topbar-stats"></div>
+            <div class="tb-actions">
+              <button id="btn-start" type="button">start</button>
+              <button id="btn-restart" type="button">restart</button>
+              <button id="btn-menu" type="button">menu</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ===== game stage: centred cockpit ====================== -->
+      <main class="game-stage">
+        <div class="game-cockpit">
+          <!-- left panel: active problem + state -->
+          <aside class="side-panel left-panel" aria-label="active problem and state">
+            <section class="panel-block panel-accent">
+              <h2 class="panel-title">active problem</h2>
+              <div class="problem-code" id="problem-code"></div>
+            </section>
+            <section class="panel-block">
+              <h2 class="panel-title">state</h2>
+              <div class="state-grid" id="state-grid"></div>
+            </section>
+          </aside>
+
+          <!-- centre: the playfield -->
+          <section class="board-wrap" id="board-wrap" aria-label="playfield">
+            <!-- status rail: a frame header ABOVE the playfield. It holds the
+                 live drop speed + contextual penalty / danger chips, OUTSIDE
+                 the play area, so they can never overlap a falling question. -->
+            <div class="board-rail" id="board-rail">
+              <span class="rail-label" aria-hidden="true">// playfield</span>
+              <div class="board-hud" id="board-hud" aria-hidden="true">
+                <span class="hud-chip hud-chip--drop">
+                  <span class="hud-k">drop</span>
+                  <span class="hud-v"><span id="hud-drop">0.00</span> r/s</span>
+                </span>
+                <span class="hud-chip hud-chip--penalty" id="hud-penalty">
+                  <span class="hud-k">penalty</span>
+                  <span class="hud-v">&times;<span id="hud-penalty-mul">1.00</span></span>
+                </span>
+                <span class="hud-chip hud-chip--danger" id="hud-danger">danger</span>
+              </div>
+            </div>
+            <div class="pf-board" id="board">
+              <div class="pf-grid" id="pf-grid"></div>
+              <div class="pf-line pf-line--overflow" aria-hidden="true">
+                <span>overflow</span>
+              </div>
+              <div class="pf-line pf-line--danger" aria-hidden="true">
+                <span>danger</span>
+              </div>
+              <div class="pf-cards" id="pf-cards"></div>
+              <div class="danger-banner" aria-hidden="true">
+                <span class="db-mark">&#9650;</span> stack critical &mdash; overflow imminent
+              </div>
+              <!-- opaque privacy screen — covers the whole playfield while
+                   paused so no problem/card text is ever readable -->
+              <div class="board-privacy-mask" aria-hidden="true">
+                <span class="bpm-label">privacy screen</span>
+              </div>
+              <div class="pf-overlay" id="overlay">
+                <div class="pf-overlay-box" id="overlay-box"></div>
+              </div>
+            </div>
+            <!-- effects layer: countdown, particles, floating feedback text -->
+            <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+          </section>
+
+          <!-- right panel: next queue + log -->
+          <aside class="side-panel right-panel" aria-label="queue and log">
+            <section class="panel-block">
+              <h2 class="panel-title">next</h2>
+              <ol class="queue-list" id="queue-list"></ol>
+            </section>
+            <section class="panel-block">
+              <h2 class="panel-title">log</h2>
+              <ol class="log-list" id="log-list"></ol>
+            </section>
+          </aside>
+        </div>
+      </main>
+
+      <!-- ===== command deck: answer dock ======================== -->
+      <footer class="command-deck">
+        <div class="answer-row" id="answer-row">
+          <span class="prompt-caret" aria-hidden="true">&gt;</span>
+          <input
+            id="answer-input"
+            class="answer-input"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-label="answer"
+            placeholder="type your answer…" />
+          <button id="btn-submit" type="button">submit</button>
+          <!-- covers the answer dock while the game is explicitly paused so
+               the typed answer is never visible on screen -->
+          <div class="answer-mask" id="answer-mask" aria-hidden="true">Answer hidden while paused</div>
+        </div>
+        <div class="deck-hint">
+          <span class="deck-hint-text" id="deck-hint-text"> Enter submit · Esc pause · Shift+H help </span>
+          <button id="btn-sound" class="deck-hint-btn" type="button" aria-pressed="true">Sound: On</button>
+          <button id="btn-shortcuts" class="deck-hint-btn" type="button">Shortcuts</button>
+        </div>
+      </footer>
+
+      <!-- ===== keyboard shortcuts help modal ==================== -->
+      <div class="sc-overlay" id="shortcut-overlay">
+        <div class="sc-modal" role="dialog" aria-modal="true" aria-labelledby="sc-title">
+          <header class="sc-modal-head">
+            <h2 class="sc-modal-title" id="sc-title">Keyboard Shortcuts</h2>
+            <button class="sc-close" id="shortcut-close" type="button" aria-label="Close shortcuts help">
+              &times;
+            </button>
+          </header>
+          <ul class="sc-list">
+            <li>
+              <span class="sc-label">Submit answer</span>
+              <span class="sc-keys"><kbd>Enter</kbd></span>
+            </li>
+            <li>
+              <span class="sc-label">Pause / Resume</span>
+              <span class="sc-keys"> <kbd>Esc</kbd><span class="sc-or">or</span> <kbd>Shift</kbd>+<kbd>P</kbd> </span>
+            </li>
+            <li>
+              <span class="sc-label">Restart game</span>
+              <span class="sc-keys"><kbd>Shift</kbd>+<kbd>R</kbd></span>
+            </li>
+            <li>
+              <span class="sc-label">Return to menu</span>
+              <span class="sc-keys"><kbd>Shift</kbd>+<kbd>M</kbd></span>
+            </li>
+            <li>
+              <span class="sc-label">Focus answer input</span>
+              <span class="sc-keys"><kbd>Ctrl/&#8984;</kbd>+<kbd>K</kbd></span>
+            </li>
+            <li>
+              <span class="sc-label">Clear answer input</span>
+              <span class="sc-keys"><kbd>Ctrl/&#8984;</kbd>+<kbd>Backspace</kbd></span>
+            </li>
+            <li>
+              <span class="sc-label">Select mode</span>
+              <span class="sc-keys">
+                <kbd>Shift</kbd>+<kbd>1</kbd><span class="sc-or">to</span> <kbd>Shift</kbd>+<kbd>5</kbd>
+              </span>
+            </li>
+            <li>
+              <span class="sc-label">Open this help</span>
+              <span class="sc-keys">
+                <kbd>Shift</kbd>+<kbd>H</kbd><span class="sc-or">or</span>
+                <kbd>?</kbd>
+              </span>
+            </li>
+          </ul>
+          <p class="sc-foot">Press Esc or click outside to close</p>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

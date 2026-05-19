@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Datafall scenic wallpaper — "Canyon": layered red-rock mesas. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a5a8f"/>
+      <stop offset="0.55" stop-color="#c98a72"/>
+      <stop offset="1" stop-color="#f2c98f"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.72" cy="0.3" r="0.5">
+      <stop offset="0" stop-color="#fff1cd" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#fff1cd" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#sun)"/>
+  <circle cx="1148" cy="298" r="56" fill="#fff0c8" opacity="0.82"/>
+  <path d="M0 606 L0 540 L264 540 L300 606 L520 606 L560 512 L840 512 L880 606 L1180 606 L1220 558 L1452 558 L1492 606 L1600 606 V1000 H0 Z" fill="#9c6a64" opacity="0.5"/>
+  <path d="M0 724 L160 724 L212 642 L470 642 L522 724 L760 724 L812 602 L1082 602 L1134 724 L1382 724 L1432 670 L1600 670 V1000 H0 Z" fill="#8a4f44" opacity="0.78"/>
+  <path d="M0 862 L322 862 L382 772 L702 772 L762 862 L1600 862 V1000 H0 Z" fill="#5e3128" opacity="0.93"/>
+</svg>

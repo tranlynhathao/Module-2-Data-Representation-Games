@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Datafall scenic wallpaper — "Meadow": misty layered morning hills. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#86a7c4"/>
+      <stop offset="0.6" stop-color="#cdd9da"/>
+      <stop offset="1" stop-color="#ede8d4"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.66" r="0.58">
+      <stop offset="0" stop-color="#fff7e0" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#fff7e0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#glow)"/>
+  <path d="M0 600 Q 420 548 860 596 T 1600 576 V1000 H0 Z" fill="#9fb6a6" opacity="0.45"/>
+  <rect y="600" width="1600" height="58" fill="#ffffff" opacity="0.2"/>
+  <path d="M0 712 Q 460 652 940 706 T 1600 688 V1000 H0 Z" fill="#7a967e" opacity="0.6"/>
+  <rect y="712" width="1600" height="52" fill="#ffffff" opacity="0.17"/>
+  <path d="M0 824 Q 380 760 800 818 T 1600 800 V1000 H0 Z" fill="#536b58" opacity="0.8"/>
+  <rect y="824" width="1600" height="42" fill="#ffffff" opacity="0.13"/>
+  <path d="M0 928 Q 480 872 980 922 T 1600 906 V1000 H0 Z" fill="#374a3c" opacity="0.92"/>
+</svg>

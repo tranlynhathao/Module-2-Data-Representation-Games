@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Datafall scenic wallpaper — "Valley": calm rolling green hills. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f6aa3"/>
+      <stop offset="0.55" stop-color="#8fb4d4"/>
+      <stop offset="1" stop-color="#e9eede"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.74" cy="0.22" r="0.5">
+      <stop offset="0" stop-color="#fff8e0" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#fff8e0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#sun)"/>
+  <ellipse cx="430" cy="246" rx="150" ry="40" fill="#ffffff" opacity="0.5"/>
+  <ellipse cx="560" cy="276" rx="110" ry="32" fill="#ffffff" opacity="0.4"/>
+  <ellipse cx="1110" cy="190" rx="128" ry="34" fill="#ffffff" opacity="0.42"/>
+  <path d="M0 612 Q 380 540 800 600 T 1600 572 V1000 H0 Z" fill="#9fb9a0" opacity="0.55"/>
+  <path d="M0 712 Q 440 636 920 706 T 1600 690 V1000 H0 Z" fill="#6e9576" opacity="0.78"/>
+  <path d="M0 820 Q 360 748 760 814 T 1600 792 V1000 H0 Z" fill="#46665a" opacity="0.9"/>
+  <path d="M0 928 Q 480 866 980 924 T 1600 904 V1000 H0 Z" fill="#2c4341" opacity="0.95"/>
+</svg>

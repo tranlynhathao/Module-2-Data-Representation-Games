@@ -1,0 +1,25 @@
+{
+  "name": "datafall",
+  "version": "0.1.0",
+  "description": "minimal data representation falling puzzle — a static browser game",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "test": "node .smoke-test.mjs"
+  },
+  "keywords": [
+    "game",
+    "education",
+    "data-representation",
+    "binary",
+    "hex",
+    "ascii",
+    "static"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}

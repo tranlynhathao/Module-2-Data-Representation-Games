@@ -1,0 +1,30 @@
+name: CI
+
+# Datafall has zero dependencies and no build step, so CI just syntax-checks
+# the entry modules and runs the headless logic tests (.smoke-test.mjs).
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: Syntax check + logic tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # No `npm install` — the project has no dependencies and no lockfile.
+      - name: Syntax-check entry modules
+        run: |
+          node --check src/main.js
+          node --check server.mjs
+
+      - name: Run logic tests
+        run: npm test

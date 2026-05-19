@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Datafall scenic wallpaper — "Dusk": sunset over a calm coastline. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2050"/>
+      <stop offset="0.4" stop-color="#7e3667"/>
+      <stop offset="0.68" stop-color="#d56b62"/>
+      <stop offset="0.88" stop-color="#f4a85a"/>
+      <stop offset="1" stop-color="#ffd27a"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9744f"/>
+      <stop offset="0.3" stop-color="#7a4660"/>
+      <stop offset="1" stop-color="#2c2247"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.52" cy="0.72" r="0.46">
+      <stop offset="0" stop-color="#fff0c6" stop-opacity="0.98"/>
+      <stop offset="0.4" stop-color="#ffc885" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#ffc885" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#sun)"/>
+  <circle cx="832" cy="690" r="74" fill="#fff2cd" opacity="0.95"/>
+  <rect y="720" width="1600" height="280" fill="url(#sea)"/>
+  <path d="M760 720 Q 832 860 760 1000 L904 1000 Q 832 860 904 720 Z" fill="#ffe7b0" opacity="0.4"/>
+  <path d="M0 720 Q 110 612 250 650 Q 360 678 430 720 Z" fill="#1f1936" opacity="0.95"/>
+  <path d="M1600 720 Q 1470 588 1300 644 Q 1180 684 1110 720 Z" fill="#1f1936" opacity="0.95"/>
+  <path d="M0 996 Q 420 944 860 988 T 1600 968 V1000 H0 Z" fill="#15112a" opacity="0.9"/>
+</svg>

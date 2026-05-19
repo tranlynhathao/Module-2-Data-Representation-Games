@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Datafall scenic wallpaper — "Aurora": northern lights over dark hills. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#050b22"/>
+      <stop offset="0.6" stop-color="#0a1430"/>
+      <stop offset="1" stop-color="#141d3e"/>
+    </linearGradient>
+    <linearGradient id="aur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#63f2ad" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#63f2ad" stop-opacity="0.62"/>
+      <stop offset="1" stop-color="#63f2ad" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="aur2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fdedc" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#7fdedc" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#9c8bf0" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <g fill="#ffffff">
+    <circle cx="200" cy="120" r="2.2" opacity="0.8"/>
+    <circle cx="430" cy="220" r="1.6" opacity="0.55"/>
+    <circle cx="640" cy="90" r="2.4" opacity="0.85"/>
+    <circle cx="900" cy="180" r="1.8" opacity="0.6"/>
+    <circle cx="1150" cy="150" r="2.2" opacity="0.8"/>
+    <circle cx="1330" cy="250" r="1.6" opacity="0.5"/>
+    <circle cx="1490" cy="110" r="2" opacity="0.7"/>
+  </g>
+  <!-- two soft aurora ribbons high in the sky; the lower sky stays dark -->
+  <path d="M-40 250 Q 400 200 800 250 Q 1200 300 1640 250 L1640 392 Q 1200 442 800 392 Q 400 342 -40 392 Z" fill="url(#aur)"/>
+  <path d="M-40 348 Q 420 408 880 350 Q 1240 304 1640 360 L1640 498 Q 1240 442 880 488 Q 420 546 -40 488 Z" fill="url(#aur2)"/>
+  <path d="M0 772 Q 380 700 780 762 T 1600 736 V1000 H0 Z" fill="#141b36" opacity="0.92"/>
+  <path d="M0 876 Q 440 808 900 870 T 1600 848 V1000 H0 Z" fill="#090e20" opacity="0.97"/>
+</svg>

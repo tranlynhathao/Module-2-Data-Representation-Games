@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Datafall scenic wallpaper — "Alpine": snow peaks above a still lake. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b4d78"/>
+      <stop offset="0.5" stop-color="#6f9bc0"/>
+      <stop offset="1" stop-color="#d9e7ee"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9fb9c8"/>
+      <stop offset="1" stop-color="#3f5a72"/>
+    </linearGradient>
+    <radialGradient id="haze" cx="0.5" cy="0.62" r="0.6">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#haze)"/>
+  <path d="M0 560 L240 470 L430 548 L660 452 L900 556 L1150 470 L1380 552 L1600 492 V720 H0 Z" fill="#7f96b3" opacity="0.5"/>
+  <path d="M0 700 L300 470 L470 700 Z M520 700 L820 410 L1010 700 Z M980 700 L1280 452 L1520 700 Z" fill="#52617d" opacity="0.92"/>
+  <path d="M730 470 L820 410 L905 470 L850 488 L800 458 L765 486 Z M1190 504 L1280 452 L1360 506 L1300 522 L1262 494 L1230 520 Z M252 508 L300 470 L350 510 L314 526 L286 502 L266 524 Z" fill="#eef3f6" opacity="0.9"/>
+  <rect y="700" width="1600" height="300" fill="url(#lake)"/>
+  <path d="M0 700 L300 818 L470 700 Z M520 700 L820 880 L1010 700 Z M980 700 L1280 836 L1520 700 Z" fill="#2f4258" opacity="0.45"/>
+  <rect y="700" width="1600" height="300" fill="#cfe0e8" opacity="0.12"/>
+</svg>

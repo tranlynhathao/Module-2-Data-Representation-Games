@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Datafall scenic wallpaper — "Dawn": sunrise over a mountain range. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1f44"/>
+      <stop offset="0.36" stop-color="#54487d"/>
+      <stop offset="0.62" stop-color="#b76d8c"/>
+      <stop offset="0.82" stop-color="#ef9f73"/>
+      <stop offset="1" stop-color="#ffd9a3"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.64" cy="0.84" r="0.55">
+      <stop offset="0" stop-color="#fff3d2" stop-opacity="0.95"/>
+      <stop offset="0.45" stop-color="#ffd89c" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ffd89c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#sun)"/>
+  <circle cx="1024" cy="838" r="58" fill="#fff1ca" opacity="0.92"/>
+  <path d="M0 552 L170 472 L330 540 L500 432 L680 522 L860 450 L1040 530 L1230 458 L1430 526 L1600 470 V1000 H0 Z" fill="#6f5f8d" opacity="0.42"/>
+  <path d="M0 688 L210 604 L420 684 L640 568 L880 676 L1110 588 L1340 672 L1600 614 V1000 H0 Z" fill="#473b60" opacity="0.7"/>
+  <rect y="640" width="1600" height="150" fill="#d98e7e" opacity="0.1"/>
+  <path d="M0 846 L260 766 L520 838 L800 742 L1080 832 L1360 760 L1600 818 V1000 H0 Z" fill="#231c33" opacity="0.93"/>
+</svg>

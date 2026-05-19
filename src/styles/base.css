@@ -1,0 +1,208 @@
+/* base.css
+ * Datafall — CyberJutsu Game design system (bright training-game edition).
+ * A clean, light theme: soft slate backdrop, white panels, dark readable
+ * text, CyberJutsu-red accents. Dark is reserved for emphasis — the board
+ * interior and a few accents. Nothing here may make the document scroll.
+ */
+
+:root {
+  /* --- surfaces (light) --- */
+  --bg: #eef1f5; /* app backdrop base */
+  --bg-2: #f8fafc; /* backdrop light */
+  --bg-3: #e6eaf0; /* backdrop deep */
+  --surface: #ffffff; /* panels, cards, dock */
+  --surface-soft: #f3f5f8; /* insets, tiles, wells */
+  --surface-red: #fff1f4; /* danger-tinted surface */
+
+  /* --- text --- */
+  --text: #151821; /* primary, on light */
+  --text-muted: #667085; /* secondary */
+  --text-soft: #98a2b3; /* tertiary / labels */
+
+  /* --- brand red --- */
+  --red: #d7193f;
+  --red-dark: #a5112f;
+  --red-soft: #ffe4ea;
+
+  /* --- borders --- */
+  --border: #d0d5dd;
+  --border-strong: #98a2b3;
+
+  /* --- board (semi-transparent glass panel over the wallpaper) ---
+   * tune these to taste — they drive the playfield's transparency. */
+  --board-opacity-top: 0.82; /* glass surface alpha — top */
+  --board-opacity-bottom: 0.74; /* glass surface alpha — bottom */
+  --board-blur: 12px; /* backdrop blur behind the board */
+  --board-border-alpha: 0.9; /* white frame opacity */
+  --board-grid-alpha: 0.1; /* row grid-line opacity (0.08–0.14) */
+
+  --board-bg: #151821; /* opaque dark — used for label notches */
+  --board-grid: rgba(255, 255, 255, var(--board-grid-alpha));
+  --board-frame: #ffffff;
+  --board-label: #8b93a4; /* light text on the board */
+
+  /* --- locked card on the board (slightly translucent, still readable) --- */
+  --locked-bg: rgba(31, 41, 55, 0.86);
+  --locked-border: rgba(82, 92, 122, 0.7);
+  --locked-text: rgba(255, 255, 255, 0.78);
+
+  /* --- translucent glass shell (immersive header / footer) ---
+   * the header & footer are dark frosted bars that FLOAT over the scenic
+   * wallpaper — never solid slabs. Their text runs light (--shell-text). */
+  --shell-bg: rgba(15, 19, 30, 0.55); /* dark glass — wallpaper shows through */
+  --shell-bg-soft: rgba(15, 19, 30, 0.34); /* mode-tab well / insets */
+  --shell-border: rgba(255, 255, 255, 0.12); /* hairline edge */
+  --shell-blur: 18px; /* backdrop blur for the bars */
+  --shell-shadow: 0 14px 38px rgba(0, 0, 0, 0.42);
+  --shell-edge: rgba(255, 255, 255, 0.07); /* subtle inner edge lighting */
+  --shell-text: rgba(255, 255, 255, 0.96); /* primary text on the glass */
+  --shell-text-dim: rgba(255, 255, 255, 0.62); /* labels / secondary */
+  --shell-control: rgba(255, 255, 255, 0.09); /* ghost button face */
+  --shell-control-hover: rgba(255, 255, 255, 0.17);
+  --shell-control-border: rgba(255, 255, 255, 0.2);
+
+  /* --- floating content panels (the side-panel glass cards) --- */
+  --panel-bg: rgba(255, 255, 255, 0.9); /* light glass — stays readable */
+  --panel-border: rgba(255, 255, 255, 0.55);
+  --panel-blur: 9px;
+
+  /* --- board ambient focus glow (keeps the playfield the hero) --- */
+  --board-focus-glow: 0 0 110px -24px rgba(215, 25, 63, 0.4);
+
+  /* --- effects --- */
+  --shadow: 0 18px 50px rgba(15, 23, 42, 0.18);
+  --shadow-panel: 0 1px 2px rgba(15, 23, 42, 0.07), 0 10px 26px -14px rgba(15, 23, 42, 0.3);
+  --shadow-pop: 0 30px 70px -16px rgba(15, 23, 42, 0.45);
+  --glow-red: 0 0 0 3px rgba(215, 25, 63, 0.16);
+
+  /* --- type --- */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* --- metrics --- */
+  --radius: 12px;
+  --radius-md: 8px;
+  --radius-sm: 6px;
+
+  /* --- gameplay cockpit sizing --- */
+  --panel-w: clamp(232px, 18.5vw, 320px); /* support column width */
+  --board-w: clamp(560px, 44vw, 820px); /* central playfield width */
+  --cockpit-max: 1520px; /* whole 3-column group */
+  --cockpit-gap: clamp(14px, 1.7vw, 28px);
+
+  /* --- typography scale (fullscreen game UI, not a web dashboard) --- */
+  --font-title: clamp(1.85rem, 3.8vh, 2.55rem); /* top logo */
+  --font-question: clamp(1.05rem, 2.1vh, 1.5rem); /* active-problem question */
+  --font-card: clamp(0.95rem, 1.9vh, 1.35rem); /* falling-card prompt */
+  --font-stat: clamp(1.5rem, 3.3vh, 2.15rem); /* key stat values */
+  --font-label: clamp(0.72rem, 1.4vh, 0.92rem); /* panel headings */
+  --font-input: clamp(1.3rem, 2.7vh, 1.8rem); /* answer input */
+
+  /* --- wallpaper readability overlay (0 = none, 1 = opaque) ---
+   * kept light: the scenic wallpaper should stay visible and beautiful;
+   * the glass shell + board provide local contrast where text sits. */
+  --wallpaper-overlay-opacity: 0.34;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* no document scroll, ever — the app shell owns the viewport */
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+body {
+  /* a dark base — the fixed .wallpaper layer paints over it */
+  background-color: #11141d;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior: none;
+}
+
+code,
+kbd {
+  font-family: var(--font-mono);
+}
+
+/* --- button base — light control, brand-red on hover --- */
+button {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text);
+  background-color: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.55rem 1.05rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease,
+    box-shadow 0.14s ease,
+    transform 0.06s ease;
+}
+
+button:not(:disabled):hover {
+  border-color: var(--red);
+  color: var(--red-dark);
+}
+
+button:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+button:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--red);
+}
+
+/* --- shared section label (used inside panels) --- */
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: none;
+  margin: 0 0 0.62rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--font-label);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+/* small red tick before each section label */
+.panel-title::before {
+  content: "";
+  width: 4px;
+  height: 0.9em;
+  background-color: var(--red);
+  border-radius: 2px;
+}
