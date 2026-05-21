@@ -14,7 +14,8 @@
 #app,
 .app-shell {
   --topbar-h: clamp(56px, 7vh, 76px);
-  --deck-h: clamp(126px, 15vh, 158px);
+  /* deck height makes room for: answer dock + 8-bit helper strip + hint line */
+  --deck-h: clamp(176px, 21vh, 216px);
   /* the playfield status rail — a frame header above the board that holds
    * the drop / penalty / danger chips clear of the falling cards */
   --board-rail-h: clamp(30px, 4.3vh, 38px);
@@ -23,8 +24,8 @@
   position: relative;
   z-index: 1; /* sits above the fixed .wallpaper layer */
   width: 100vw;
-  height: 100vh;   /* fallback */
-  height: 100dvh;  /* dynamic viewport unit */
+  height: 100vh; /* fallback */
+  height: 100dvh; /* dynamic viewport unit */
   overflow: hidden;
   display: grid;
   grid-template-rows: var(--topbar-h) 1fr var(--deck-h);
@@ -60,7 +61,7 @@
 
 /* faint technical grid — keeps the Datafall identity over any photo */
 .wallpaper::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background-image:
@@ -72,15 +73,11 @@
 /* readability overlay + a gentle edge vignette. Kept soft so the scenery
  * stays visible — it just steers focus toward the centred board. */
 .wallpaper::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(
-      125% 108% at 50% 40%,
-      transparent 48%,
-      rgba(8, 10, 16, 0.6) 100%
-    ),
+    radial-gradient(125% 108% at 50% 40%, transparent 48%, rgba(8, 10, 16, 0.6) 100%),
     linear-gradient(
       rgba(12, 15, 22, var(--wallpaper-overlay-opacity)),
       rgba(12, 15, 22, var(--wallpaper-overlay-opacity))
@@ -132,24 +129,20 @@
   backdrop-filter: blur(var(--shell-blur)) saturate(1.3);
   border-bottom: 1px solid var(--shell-border);
   /* soft drop shadow + a hairline of inner edge light along the bottom */
-  box-shadow: var(--shell-shadow), inset 0 -1px 0 var(--shell-edge);
+  box-shadow:
+    var(--shell-shadow),
+    inset 0 -1px 0 var(--shell-edge);
 }
 
 /* thin red accent line under the top bar */
 .topbar::after {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   right: 0;
   bottom: -1px;
   height: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--red) 16%,
-    var(--red) 84%,
-    transparent
-  );
+  background: linear-gradient(90deg, transparent, var(--red) 16%, var(--red) 84%, transparent);
 }
 
 .topbar-inner {
@@ -357,7 +350,8 @@
   -webkit-backdrop-filter: blur(var(--panel-blur));
   backdrop-filter: blur(var(--panel-blur));
   /* a deeper shadow so the glass cards lift cleanly off the wallpaper */
-  box-shadow: 0 2px 8px rgba(8, 10, 16, 0.22),
+  box-shadow:
+    0 2px 8px rgba(8, 10, 16, 0.22),
     0 22px 42px -20px rgba(8, 10, 16, 0.7);
   padding: 0.85rem 0.9rem 0.95rem;
   min-width: 0;
@@ -783,11 +777,7 @@
   padding: 0 0.7rem;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--radius-md);
-  background: linear-gradient(
-    180deg,
-    rgba(15, 23, 42, 0.62),
-    rgba(17, 24, 39, 0.52)
-  );
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.62), rgba(17, 24, 39, 0.52));
   -webkit-backdrop-filter: blur(var(--board-blur));
   backdrop-filter: blur(var(--board-blur));
   box-shadow: 0 8px 22px -12px rgba(8, 10, 16, 0.7);
@@ -809,7 +799,7 @@
 
 /* radial spotlight behind the board — lifts it off the wallpaper */
 .board-wrap::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: -16% -22%;
   z-index: 0;
@@ -829,11 +819,7 @@
    * through subtly, with a backdrop blur to keep gameplay readable */
   background:
     radial-gradient(120% 58% at 50% -8%, rgba(255, 255, 255, 0.06), transparent 70%),
-    linear-gradient(
-      180deg,
-      rgba(15, 23, 42, var(--board-opacity-top)),
-      rgba(17, 24, 39, var(--board-opacity-bottom))
-    );
+    linear-gradient(180deg, rgba(15, 23, 42, var(--board-opacity-top)), rgba(17, 24, 39, var(--board-opacity-bottom)));
   -webkit-backdrop-filter: blur(var(--board-blur)) saturate(1.1);
   backdrop-filter: blur(var(--board-blur)) saturate(1.1);
   /* clean bright frame + a deep drop shadow, an inset glass edge + soft glow */
@@ -868,24 +854,32 @@
 @keyframes dangerPulse {
   0%,
   100% {
-    box-shadow: 0 0 0 1px var(--red),
-      0 0 22px rgba(215, 25, 63, 0.22), var(--shadow);
+    box-shadow:
+      0 0 0 1px var(--red),
+      0 0 22px rgba(215, 25, 63, 0.22),
+      var(--shadow);
   }
   50% {
-    box-shadow: 0 0 0 2px var(--red),
-      0 0 40px rgba(215, 25, 63, 0.45), var(--shadow);
+    box-shadow:
+      0 0 0 2px var(--red),
+      0 0 40px rgba(215, 25, 63, 0.45),
+      var(--shadow);
   }
 }
 
 @keyframes criticalPulse {
   0%,
   100% {
-    box-shadow: 0 0 0 2px var(--red),
-      0 0 30px rgba(215, 25, 63, 0.45), var(--shadow);
+    box-shadow:
+      0 0 0 2px var(--red),
+      0 0 30px rgba(215, 25, 63, 0.45),
+      var(--shadow);
   }
   50% {
-    box-shadow: 0 0 0 3px var(--red-dark),
-      0 0 64px rgba(215, 25, 63, 0.75), var(--shadow);
+    box-shadow:
+      0 0 0 3px var(--red-dark),
+      0 0 64px rgba(215, 25, 63, 0.75),
+      var(--shadow);
   }
 }
 
@@ -1143,13 +1137,12 @@
   align-items: center;
   justify-content: center;
   /* fully opaque — no problem text can show through */
-  background:
-    linear-gradient(180deg, var(--board-bg) 0%, #0c0e15 100%);
+  background: linear-gradient(180deg, var(--board-bg) 0%, #0c0e15 100%);
 }
 
 .board-privacy-mask::before {
   /* faint technical grid so the masked board still reads as a surface */
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background-image:
@@ -1235,7 +1228,9 @@
   margin-top: 0.45rem;
   font-size: clamp(2.2rem, 6.2vh, 3.4rem);
   color: var(--red);
-  text-shadow: 2px 0 rgba(21, 24, 33, 0.18), 0 0 26px rgba(215, 25, 63, 0.4);
+  text-shadow:
+    2px 0 rgba(21, 24, 33, 0.18),
+    0 0 26px rgba(215, 25, 63, 0.4);
 }
 
 .ov-line {
@@ -1279,25 +1274,21 @@
   justify-content: center;
   gap: 0.6rem;
   padding: 0.7rem 1rem;
-  box-shadow: var(--shell-shadow), inset 0 1px 0 var(--shell-edge);
+  box-shadow:
+    var(--shell-shadow),
+    inset 0 1px 0 var(--shell-edge);
   overflow: hidden;
 }
 
 /* red accent line along the top of the dock */
 .command-deck::before {
-  content: '';
+  content: "";
   position: absolute;
   top: -1px;
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--red) 16%,
-    var(--red) 84%,
-    transparent
-  );
+  background: linear-gradient(90deg, transparent, var(--red) 16%, var(--red) 84%, transparent);
 }
 
 /* the answer dock — caret · input · submit in one prominent framed bar */
@@ -1313,7 +1304,9 @@
   border-radius: var(--radius);
   padding: 0.5rem 0.5rem 0.5rem 1.2rem;
   box-shadow: 0 4px 16px rgba(8, 10, 16, 0.18);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .answer-row:focus-within {
@@ -1413,6 +1406,99 @@
   background: var(--red-dark);
   border-color: var(--red-dark);
   color: var(--surface);
+}
+
+/* 8-bit place-value helper — sits between the answer dock and the deck hint.
+ * Cells are always present; their state is driven by main.js renderBitStrip. */
+.bit-strip {
+  width: min(900px, 96%);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.bit-cells {
+  flex: 1 1 auto;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  min-width: 0;
+}
+
+.bit-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: clamp(3px, 0.45vh, 6px) clamp(2px, 0.4vw, 8px);
+  background: var(--shell-bg-soft);
+  border: 1px solid var(--shell-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.bit-pv {
+  font-size: clamp(0.62rem, 1.05vh, 0.74rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--shell-text-dim);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.bit-bit {
+  font-size: clamp(0.84rem, 1.6vh, 1.06rem);
+  font-weight: 800;
+  color: var(--shell-text-dim);
+  line-height: 1.1;
+}
+
+/* ON — the bit is set (typed '1' or source bit '1') */
+.bit-cell.is-on {
+  background: var(--red);
+  border-color: var(--red-dark);
+  /* bold left border doubles up the on/off cue so colour isn't the only signal */
+  border-left-width: 3px;
+}
+.bit-cell.is-on .bit-pv,
+.bit-cell.is-on .bit-bit {
+  color: #ffffff;
+}
+
+/* OFF — the player has typed (or the source shows) a '0' here */
+.bit-cell.is-off {
+  background: var(--shell-bg);
+  border-color: var(--shell-control-border);
+}
+.bit-cell.is-off .bit-pv,
+.bit-cell.is-off .bit-bit {
+  color: var(--shell-text);
+}
+
+/* dim — out of scope (e.g. high bits for a 4-bit problem) */
+.bit-cell.is-dim {
+  opacity: 0.34;
+}
+
+.bit-sum {
+  flex: none;
+  min-width: 6.5ch;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--shell-text-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* compact shortcut hint + Shortcuts button under the answer dock */
@@ -1614,7 +1700,7 @@
   #app,
   .app-shell {
     --topbar-h: clamp(50px, 6.6vh, 60px);
-    --deck-h: clamp(116px, 15.5vh, 144px);
+    --deck-h: clamp(166px, 20vh, 190px);
   }
 
   .panel-block {
@@ -1640,7 +1726,9 @@
 
   #app,
   .app-shell {
-    --deck-h: clamp(104px, 15vh, 128px);
+    /* short viewport: the .deck-hint hides below, so the deck only carries
+     * the answer dock + bit-strip (no shortcut row) */
+    --deck-h: clamp(138px, 17vh, 162px);
   }
 
   .deck-hint {
@@ -1703,6 +1791,22 @@
   .answer-row {
     width: 100%;
   }
+
+  /* tighter bit-strip on narrow screens — every cell must still fit "128" */
+  .bit-strip {
+    width: 100%;
+    gap: 0.4rem;
+  }
+  .bit-cells {
+    gap: 3px;
+  }
+  .bit-cell {
+    padding: 3px 2px;
+  }
+  .bit-sum {
+    min-width: 5ch;
+    font-size: 0.66rem;
+  }
 }
 
 /* ================================================================ *
@@ -1742,15 +1846,29 @@
   font-size: clamp(4rem, 22vh, 9rem);
   font-weight: 900;
   color: #ffffff;
-  text-shadow: 0 0 28px rgba(215, 25, 63, 0.9), 0 6px 18px rgba(0, 0, 0, 0.6);
+  text-shadow:
+    0 0 28px rgba(215, 25, 63, 0.9),
+    0 6px 18px rgba(0, 0, 0, 0.6);
   animation: fxCount 0.62s ease-out forwards;
 }
 
 @keyframes fxCount {
-  0% { opacity: 0; transform: scale(1.9); }
-  22% { opacity: 1; transform: scale(1); }
-  72% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(0.78); }
+  0% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+  22% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  72% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.78);
+  }
 }
 
 /* --- GO! --- */
@@ -1760,16 +1878,31 @@
   font-weight: 900;
   letter-spacing: 0.06em;
   color: var(--red);
-  text-shadow: 0 0 34px rgba(215, 25, 63, 0.95), 0 0 14px rgba(255, 255, 255, 0.8);
+  text-shadow:
+    0 0 34px rgba(215, 25, 63, 0.95),
+    0 0 14px rgba(255, 255, 255, 0.8);
   animation: fxGo 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
 }
 
 @keyframes fxGo {
-  0% { opacity: 0; transform: scale(0.5); }
-  35% { opacity: 1; transform: scale(1.18); }
-  55% { transform: scale(1); }
-  78% { opacity: 1; }
-  100% { opacity: 0; transform: scale(1.05); }
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  55% {
+    transform: scale(1);
+  }
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.05);
+  }
 }
 
 /* --- banners (LEVEL n / DANGER) --- */
@@ -1790,10 +1923,22 @@
 }
 
 @keyframes fxBanner {
-  0% { opacity: 0; transform: translate(-50%, -14px) scale(0.9); }
-  18% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-  78% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, -10px) scale(1); }
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -14px) scale(0.9);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(1);
+  }
 }
 
 .fx-banner--level {
@@ -1803,7 +1948,9 @@
 
 .fx-banner--danger {
   background: var(--red-dark);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25), 0 8px 24px rgba(0, 0, 0, 0.5);
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.25),
+    0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
 /* --- floating feedback text (+score / COMBO / WRONG / LOCKED) --- */
@@ -1819,16 +1966,29 @@
 }
 
 @keyframes fxFloat {
-  0% { opacity: 0; transform: translate(-50%, calc(-50% + 6px)) scale(0.75); }
-  20% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
-  38% { transform: translate(-50%, calc(-50% - 10px)) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, calc(-50% - 48px)) scale(0.95); }
+  0% {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 6px)) scale(0.75);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+  38% {
+    transform: translate(-50%, calc(-50% - 10px)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% - 48px)) scale(0.95);
+  }
 }
 
 .fx-float--score {
   font-size: 1.45rem;
   color: #ffffff;
-  text-shadow: 0 0 14px rgba(215, 25, 63, 0.85), 0 2px 6px rgba(0, 0, 0, 0.6);
+  text-shadow:
+    0 0 14px rgba(215, 25, 63, 0.85),
+    0 2px 6px rgba(0, 0, 0, 0.6);
 }
 .fx-float--combo {
   font-size: 0.95rem;
@@ -1872,17 +2032,17 @@
 .fx-flash {
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgba(255, 255, 255, 0.4),
-    transparent 62%
-  );
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.4), transparent 62%);
   animation: fxFlash 0.5s ease-out forwards;
 }
 
 @keyframes fxFlash {
-  0% { opacity: 0.7; }
-  100% { opacity: 0; }
+  0% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 /* --- game-over red scan wave: a band that sweeps top -> bottom --- */
@@ -1892,20 +2052,25 @@
   right: 0;
   top: 0;
   height: 26%;
-  background: linear-gradient(
-    180deg,
-    transparent,
-    rgba(215, 25, 63, 0.55) 50%,
-    transparent
-  );
+  background: linear-gradient(180deg, transparent, rgba(215, 25, 63, 0.55) 50%, transparent);
   animation: fxWave 0.5s ease-in forwards;
 }
 
 @keyframes fxWave {
-  0% { top: -26%; opacity: 0; }
-  15% { opacity: 1; }
-  85% { opacity: 1; }
-  100% { top: 100%; opacity: 0; }
+  0% {
+    top: -26%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
 }
 
 /* --- stat-tile pop (score / combo / level) --- */
@@ -1914,9 +2079,15 @@
 }
 
 @keyframes fxPop {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.22); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 /* --- next-queue item entrance --- */
@@ -1925,8 +2096,14 @@
 }
 
 @keyframes fxQueueIn {
-  0% { opacity: 0.25; transform: translateX(9px); }
-  100% { opacity: 1; transform: translateX(0); }
+  0% {
+    opacity: 0.25;
+    transform: translateX(9px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 /* --- game-over overlay buttons + entrance --- */
@@ -1941,8 +2118,14 @@
 }
 
 @keyframes fxOverlayIn {
-  0% { opacity: 0; transform: scale(0.9) translateY(10px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
+  0% {
+    opacity: 0;
+    transform: scale(0.9) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 .ov-actions {
@@ -1996,16 +2179,29 @@
 }
 
 @keyframes fxGlowPulse {
-  0%, 100% { opacity: 0.7; }
-  50% { opacity: 1; }
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 /* opacity-only fallback used when reduced motion is requested */
 @keyframes fxFadeSimple {
-  0% { opacity: 0; }
-  14% { opacity: 1; }
-  80% { opacity: 1; }
-  100% { opacity: 0; }
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

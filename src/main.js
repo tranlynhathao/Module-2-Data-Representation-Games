@@ -52,6 +52,11 @@ const elHudDrop = $("hud-drop");
 const elHudPenalty = $("hud-penalty");
 const elHudPenaltyMul = $("hud-penalty-mul");
 const elHudDanger = $("hud-danger");
+// 8-bit place-value helper strip beneath the answer dock
+const elBitCells = $("bit-cells");
+const elBitSum = $("bit-sum");
+// 8 bit cells, MSB → LSB
+const BIT_VALUES = [128, 64, 32, 16, 8, 4, 2, 1];
 
 // set on a wrong answer so the next render pulses the penalty tile
 let pendingWrongPulse = false;
@@ -285,6 +290,79 @@ function renderBoardHud() {
   elHudDanger.classList.toggle("is-shown", playing && S.danger);
 }
 
+/**
+ * Update the 8-bit place-value helper strip beneath the answer dock.
+ *
+ * STRICT RULE: the strip is a *positional-value reference*, not an answer
+ * solver. It MUST NEVER pre-fill cells or compute a sum from the problem's
+ * `expectedAnswer`, `acceptedAnswers`, or the source binary embedded in
+ * the prompt. The only data that can drive ON / OFF cells and the sum is
+ * the player's own typed input.
+ *
+ * Two visible modes:
+ *   - MIRROR : the answer is a 4/8-bit binary string → reflect ONLY what
+ *              the player has typed so far. The bit-width (a fact the
+ *              prompt already states) is used to dim the out-of-range
+ *              high cells for 4-bit problems — never to highlight bits.
+ *   - REFERENCE : every other case (binary→decimal, hex, ascii, memory,
+ *              16-bit binary, idle, paused, countdown). All cells stay
+ *              neutral (·) with no sum.
+ */
+function renderBitStrip() {
+  const cells = elBitCells.children;
+  const states = new Array(8).fill("unset"); // "on" | "off" | "unset"
+  const dim = new Array(8).fill(false);
+  // label is the only thing in the right-side text — never a leaked answer
+  let label = "bit weights";
+
+  const paused = S.status === "paused";
+  const playing = S.status === "playing" && !countingDown && !paused;
+  const p = S.active;
+
+  if (playing && p) {
+    const exp = p.expectedAnswer || "";
+    // `exp` is consulted ONLY for its shape (is it binary? what width?) —
+    // never for its content. Bit-width is also literally in the prompt
+    // ("convert N to 4-bit binary"), so this leaks no answer information.
+    const isMirrorBin = /^[01]+$/.test(exp) && exp.length <= 8;
+    if (isMirrorBin) {
+      const bits = exp.length;
+      const offset = 8 - bits;
+      // dim out-of-range cells for 4-bit problems
+      for (let i = 0; i < offset; i += 1) dim[i] = true;
+      const typed = (elInput.value || "").replace(/[^01]/g, "").slice(0, bits);
+      let typedSum = 0;
+      for (let i = 0; i < typed.length; i += 1) {
+        if (typed[i] === "1") {
+          states[offset + i] = "on";
+          typedSum += BIT_VALUES[offset + i];
+        } else {
+          states[offset + i] = "off";
+        }
+      }
+      // sum reflects ONLY the player's input. With no input yet it stays
+      // blank — no pre-fill, no peek at the expected answer.
+      if (typed.length > 0) label = `typed sum ${typedSum}`;
+    } else if (p.type === "binary" && p.directive === "CONVERT_DEC") {
+      // binary → decimal: auto-highlighting the source bits would directly
+      // solve the question, so the strip is a pure weight reference only.
+      label = "reference only";
+    }
+    // else: hex / ascii / memory / 16-bit binary — neutral "bit weights"
+  }
+
+  for (let i = 0; i < 8; i += 1) {
+    const cell = cells[i];
+    const s = states[i];
+    cell.classList.toggle("is-on", s === "on");
+    cell.classList.toggle("is-off", s === "off");
+    cell.classList.toggle("is-dim", dim[i]);
+    // .bit-bit is the 2nd child span (after .bit-pv)
+    cell.children[1].textContent = s === "on" ? "1" : s === "off" ? "0" : "·";
+  }
+  elBitSum.textContent = label;
+}
+
 function renderProblemCode() {
   // privacy screen: the active problem (prompt, value, hint) is fully
   // redacted while paused — only a neutral notice is shown
@@ -495,6 +573,9 @@ function renderDynamic() {
     lastActiveId = activeId;
     if (S.status === "playing") elInput.value = "";
   }
+  // refresh the bit helper after any input-clearing above, so it reflects
+  // the new problem + the (now cleared) input state in the same paint
+  renderBitStrip();
   // keep the answer box focused throughout play (but not during the countdown)
   if (S.status === "playing" && !countingDown && document.activeElement !== elInput) {
     elInput.focus();
@@ -745,6 +826,7 @@ function focusAnswerInput() {
 function clearAnswerInput() {
   pausedAnswerValue = null; // also drop a stashed answer if paused
   elInput.value = "";
+  renderBitStrip(); // programmatic clear doesn't fire 'input' — refresh manually
   elInput.focus();
 }
 
@@ -788,6 +870,10 @@ btnStart.addEventListener("click", () => beginGame(S.mode));
 btnRestart.addEventListener("click", restartGame);
 btnMenu.addEventListener("click", requestMenu);
 btnSubmit.addEventListener("click", doSubmit);
+
+// live update the bit-strip on every keystroke (mirror mode reflects what
+// the player has typed so far — instant feedback as bits are entered)
+elInput.addEventListener("input", renderBitStrip);
 
 // the game overlay — delegated action buttons (idle / paused / gameover /
 // confirm), else a bare backdrop click acts as start / resume

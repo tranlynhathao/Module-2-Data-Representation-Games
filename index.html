@@ -134,6 +134,21 @@
                the typed answer is never visible on screen -->
           <div class="answer-mask" id="answer-mask" aria-hidden="true">Answer hidden while paused</div>
         </div>
+        <!-- 8-bit place-value helper: reacts to the active problem + the
+             current answer input. neutral while paused / not relevant. -->
+        <div class="bit-strip" id="bit-strip" aria-label="binary place-value helper">
+          <ol class="bit-cells" id="bit-cells">
+            <li class="bit-cell" data-pv="128"><span class="bit-pv">128</span><span class="bit-bit">·</span></li>
+            <li class="bit-cell" data-pv="64"><span class="bit-pv">64</span><span class="bit-bit">·</span></li>
+            <li class="bit-cell" data-pv="32"><span class="bit-pv">32</span><span class="bit-bit">·</span></li>
+            <li class="bit-cell" data-pv="16"><span class="bit-pv">16</span><span class="bit-bit">·</span></li>
+            <li class="bit-cell" data-pv="8"><span class="bit-pv">8</span><span class="bit-bit">·</span></li>
+            <li class="bit-cell" data-pv="4"><span class="bit-pv">4</span><span class="bit-bit">·</span></li>
+            <li class="bit-cell" data-pv="2"><span class="bit-pv">2</span><span class="bit-bit">·</span></li>
+            <li class="bit-cell" data-pv="1"><span class="bit-pv">1</span><span class="bit-bit">·</span></li>
+          </ol>
+          <span class="bit-sum" id="bit-sum" aria-live="polite"></span>
+        </div>
         <div class="deck-hint">
           <span class="deck-hint-text" id="deck-hint-text"> Enter submit · Esc pause · Shift+H help </span>
           <button id="btn-sound" class="deck-hint-btn" type="button" aria-pressed="true">Sound: On</button>
